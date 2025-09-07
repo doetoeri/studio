@@ -1,13 +1,14 @@
 "use client";
 
 import React, { createContext, useContext, useState, ReactNode } from 'react';
-import type { User, Task, TimerState, Role, TimerPhase } from '@/lib/types';
+import type { User, Task, TimerState, Role, TimerPhase, Message } from '@/lib/types';
 import { initialUsers, initialTasks, TIMER_CONFIG } from '@/lib/data';
 
 interface AppContextType {
   currentUser: User;
   users: User[];
   tasks: Task[];
+  messages: Message[];
   timer: TimerState;
   timerConfig: typeof TIMER_CONFIG;
   setCurrentUser: (user: User) => void;
@@ -17,6 +18,7 @@ interface AppContextType {
   resetAllTasks: () => void;
   setTimer: React.Dispatch<React.SetStateAction<TimerState>>;
   setTimerConfig: (config: typeof TIMER_CONFIG) => void;
+  addMessage: (text: string) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -25,6 +27,7 @@ export const AppContextProvider: React.FC<{ children: ReactNode }> = ({ children
   const [currentUser, setCurrentUser] = useState<User>(initialUsers[0]);
   const [users, setUsers] = useState<User[]>(initialUsers);
   const [tasks, setTasks] = useState<Task[]>(initialTasks);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [timerConfig, setTimerConfig] = useState(TIMER_CONFIG);
 
   const [timer, setTimer] = useState<TimerState>({
@@ -54,6 +57,16 @@ export const AppContextProvider: React.FC<{ children: ReactNode }> = ({ children
     setTasks(initialTasks.map(t => ({...t, isCompleted: false})));
   };
 
+  const addMessage = (text: string) => {
+    const newMessage: Message = {
+      id: Date.now(),
+      user: currentUser,
+      text,
+      timestamp: new Date(),
+    };
+    setMessages(prev => [...prev, newMessage]);
+  };
+
   const value = {
     currentUser,
     setCurrentUser,
@@ -63,6 +76,8 @@ export const AppContextProvider: React.FC<{ children: ReactNode }> = ({ children
     toggleTask,
     updateTaskAllowedRoles,
     resetAllTasks,
+    messages,
+    addMessage,
     timer,
     setTimer,
     timerConfig,

@@ -22,3 +22,10 @@ export interface TimerState {
   timeRemaining: number;
   isRunning: boolean;
 }
+
+export interface Message {
+  id: number;
+  user: User;
+  text: string;
+  timestamp: Date;
+}
