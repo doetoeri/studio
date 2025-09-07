@@ -19,6 +19,8 @@ interface AppContextType {
   setTimer: React.Dispatch<React.SetStateAction<TimerState>>;
   setTimerConfig: (config: typeof TIMER_CONFIG) => void;
   addMessage: (text: string) => void;
+  addTask: (task: Task) => void;
+  completeTasksByTrigger: (triggerRole: Role) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -54,7 +56,7 @@ export const AppContextProvider: React.FC<{ children: ReactNode }> = ({ children
   };
 
   const resetAllTasks = () => {
-    setTasks(initialTasks.map(t => ({...t, isCompleted: false})));
+    setTasks(prevTasks => prevTasks.map(t => ({...t, isCompleted: t.id === 'reservation' ? t.isCompleted : false})));
   };
 
   const addMessage = (text: string) => {
@@ -66,6 +68,18 @@ export const AppContextProvider: React.FC<{ children: ReactNode }> = ({ children
     };
     setMessages(prev => [...prev, newMessage]);
   };
+  
+  const addTask = (task: Task) => {
+    setTasks(prevTasks => [...prevTasks, task]);
+  };
+
+  const completeTasksByTrigger = (triggerRole: Role) => {
+    setTasks(prevTasks => 
+        prevTasks.map(task => 
+            task.triggerRole === triggerRole ? { ...task, isCompleted: true } : task
+        )
+    );
+  }
 
   const value = {
     currentUser,
@@ -82,6 +96,8 @@ export const AppContextProvider: React.FC<{ children: ReactNode }> = ({ children
     setTimer,
     timerConfig,
     setTimerConfig,
+    addTask,
+    completeTasksByTrigger
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

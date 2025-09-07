@@ -13,7 +13,7 @@ import { useToast } from '@/hooks/use-toast';
 import type { TimerPhase } from '@/lib/types';
 
 export default function TimerCard() {
-  const { currentUser, timer, setTimer, timerConfig, setTimerConfig, resetAllTasks } = useAppContext();
+  const { currentUser, timer, setTimer, timerConfig, setTimerConfig, resetAllTasks, completeTasksByTrigger } = useAppContext();
   const isAdmin = currentUser.role === '관리자';
   const { toast } = useToast();
 
@@ -53,20 +53,30 @@ export default function TimerCard() {
     if (currentPhase === 'Experiment') {
       nextPhase = 'Preparation';
       nextTime = timerConfig.preparation;
+      completeTasksByTrigger('보조 진행자');
+      completeTasksByTrigger('물 담당');
+      toast({ title: "준비 시간 시작!", description: "준비 관련 업무가 자동으로 완료되었습니다." });
     } else if (currentPhase === 'Preparation') {
       nextPhase = 'Experiment';
       nextTime = timerConfig.experiment;
+      completeTasksByTrigger('진행자');
+      toast({ title: "실험 시간 시작!", description: "실험 시작 관련 업무가 자동으로 완료되었습니다." });
     } else if (currentPhase === 'Additional') {
         nextPhase = 'Experiment';
         nextTime = timerConfig.experiment;
     } else if (currentPhase === 'Paused') {
         const lastPhase = timer.phase;
-        nextPhase = lastPhase === 'Paused' ? 'Experiment' : lastPhase;
-        nextTime = timer.timeRemaining > 0 ? timer.timeRemaining : timerConfig.experiment;
+        nextPhase = lastPhase === 'Paused' ? 'Preparation' : lastPhase;
+        nextTime = timer.timeRemaining > 0 ? timer.timeRemaining : timerConfig.preparation;
+        if (nextPhase === 'Preparation') {
+          completeTasksByTrigger('보조 진행자');
+          completeTasksByTrigger('물 담당');
+          toast({ title: "준비 시간 시작!", description: "준비 관련 업무가 자동으로 완료되었습니다." });
+        }
     }
     
     setTimer(prev => ({ ...prev, phase: nextPhase, timeRemaining: nextTime, totalTime: nextTime, isRunning: true }));
-  }, [timerConfig, setTimer, timer.phase, timer.timeRemaining]);
+  }, [timerConfig, setTimer, timer.phase, timer.timeRemaining, completeTasksByTrigger, toast]);
 
   useEffect(() => {
     if (!timer.isRunning || timer.timeRemaining <= 0) {
@@ -94,7 +104,7 @@ export default function TimerCard() {
     if (!timer.isRunning && timer.timeRemaining === 0) {
         startNextPhase('Paused');
     } else {
-        setTimer(prev => ({ ...prev, isRunning: !prev.isRunning, phase: prev.isRunning ? 'Paused' : prev.phase === 'Paused' ? 'Experiment' : prev.phase }));
+        setTimer(prev => ({ ...prev, isRunning: !prev.isRunning, phase: prev.isRunning ? 'Paused' : prev.phase === 'Paused' ? 'Preparation' : prev.phase }));
     }
   };
 
