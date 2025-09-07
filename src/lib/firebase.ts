@@ -9,8 +9,8 @@ const firebaseConfig = {
   authDomain: "jongdalshop.firebaseapp.com",
   projectId: "jongdalshop",
   storageBucket: "jongdalshop.appspot.com",
-  messagingSenderId: "", // Firebase 콘솔의 동일한 위치에서 찾을 수 있습니다.
-  appId: "" // Firebase 콘솔의 동일한 위치에서 찾을 수 있습니다.
+  messagingSenderId: "572305721228", // Firebase 콘솔의 동일한 위치에서 찾을 수 있습니다.
+  appId: "1:572305721228:web:2123590898aa09f0c338a9" // Firebase 콘솔의 동일한 위치에서 찾을 수 있습니다.
 };
 
 // Firebase 앱이 이미 초기화되었는지 확인하여 중복 초기화를 방지합니다.
