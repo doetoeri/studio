@@ -4,6 +4,7 @@ import { Header } from "@/components/header";
 import TimerCard from "@/components/timer-card";
 import TasksCard from "@/components/tasks-card";
 import ChatCard from "@/components/chat-card";
+import ScriptCard from "@/components/script-card";
 import { useAppContext } from "@/contexts/app-context";
 import { Card, CardHeader, CardTitle, CardContent } from "./ui/card";
 import { Users } from "lucide-react";
@@ -48,6 +49,7 @@ export default function RoleDashboard() {
         <TasksCard />
       </div>
       <div className="lg:col-span-1 flex flex-col gap-6">
+        {(currentUser.role === '진행자' || currentUser.role === '보조 진행자') && <ScriptCard />}
         <ChatCard />
       </div>
     </>
