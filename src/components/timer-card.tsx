@@ -13,12 +13,15 @@ import { useToast } from '@/hooks/use-toast';
 import type { TimerPhase } from '@/lib/types';
 
 export default function TimerCard() {
-  const { currentUser, timer, setTimer, timerConfig, setTimerConfig, resetAllTasks, completeTasksByTrigger } = useAppContext();
+  const { currentUser, timer, timerConfig, startPauseTimer, resetTimer, addAdditionalTime, saveTimerConfig } = useAppContext();
   const isAdmin = currentUser.role === '관리자';
-  const { toast } = useToast();
 
   const [tempConfig, setTempConfig] = useState(timerConfig);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+
+  useEffect(() => {
+    setTempConfig(timerConfig);
+  }, [timerConfig]);
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -28,105 +31,16 @@ export default function TimerCard() {
   
   const handleTimerConfigChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setTempConfig(prev => ({...prev, [name]: Number(value)}));
+    const numValue = Number(value);
+    if (!isNaN(numValue) && numValue >= 0) {
+      setTempConfig(prev => ({...prev, [name]: numValue}));
+    }
   };
 
-  const saveTimerConfig = () => {
-    setTimerConfig(tempConfig);
-    if (!timer.isRunning) {
-        setTimer({
-            phase: 'Paused',
-            timeRemaining: tempConfig.experiment,
-            totalTime: tempConfig.experiment,
-            isRunning: false,
-        });
-    }
+  const handleSaveConfig = () => {
+    saveTimerConfig(tempConfig);
     setIsSettingsOpen(false);
-    toast({ title: "타이머 설정이 업데이트되었습니다!" });
   };
-
-
-  const startNextPhase = useCallback((currentPhase: TimerPhase) => {
-    let nextPhase: TimerPhase = 'Experiment';
-    let nextTime = timerConfig.experiment;
-
-    if (currentPhase === 'Experiment') {
-      nextPhase = 'Preparation';
-      nextTime = timerConfig.preparation;
-      completeTasksByTrigger('보조 진행자');
-      completeTasksByTrigger('물 담당');
-      toast({ title: "준비 시간 시작!", description: "준비 관련 업무가 자동으로 완료되었습니다." });
-    } else if (currentPhase === 'Preparation') {
-      nextPhase = 'Experiment';
-      nextTime = timerConfig.experiment;
-      completeTasksByTrigger('진행자');
-      toast({ title: "실험 시간 시작!", description: "실험 시작 관련 업무가 자동으로 완료되었습니다." });
-    } else if (currentPhase === 'Additional') {
-        nextPhase = 'Experiment';
-        nextTime = timerConfig.experiment;
-    } else if (currentPhase === 'Paused') {
-        const lastPhase = timer.phase;
-        nextPhase = lastPhase === 'Paused' ? 'Preparation' : lastPhase;
-        nextTime = timer.timeRemaining > 0 ? timer.timeRemaining : timerConfig.preparation;
-        if (nextPhase === 'Preparation') {
-          completeTasksByTrigger('보조 진행자');
-          completeTasksByTrigger('물 담당');
-          toast({ title: "준비 시간 시작!", description: "준비 관련 업무가 자동으로 완료되었습니다." });
-        }
-    }
-    
-    setTimer(prev => ({ ...prev, phase: nextPhase, timeRemaining: nextTime, totalTime: nextTime, isRunning: true }));
-  }, [timerConfig, setTimer, timer.phase, timer.timeRemaining, completeTasksByTrigger, toast]);
-
-  useEffect(() => {
-    if (!timer.isRunning || timer.timeRemaining <= 0) {
-      if(timer.isRunning && timer.timeRemaining <= 0) {
-        startNextPhase(timer.phase);
-      }
-      return;
-    }
-
-    const interval = setInterval(() => {
-      setTimer(prev => {
-        if (prev.timeRemaining > 0) {
-          return { ...prev, timeRemaining: prev.timeRemaining - 1 };
-        }
-        clearInterval(interval);
-        return prev;
-      });
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [timer.isRunning, timer.timeRemaining, timer.phase, setTimer, startNextPhase]);
-
-
-  const handleStartPause = () => {
-    if (!timer.isRunning && timer.timeRemaining === 0) {
-        startNextPhase('Paused');
-    } else {
-        setTimer(prev => ({ ...prev, isRunning: !prev.isRunning, phase: prev.isRunning ? 'Paused' : prev.phase === 'Paused' ? 'Preparation' : prev.phase }));
-    }
-  };
-
-  const handleReset = () => {
-    setTimer({
-      phase: 'Paused',
-      timeRemaining: timerConfig.experiment,
-      totalTime: timerConfig.experiment,
-      isRunning: false,
-    });
-    resetAllTasks();
-    toast({ title: "시스템 재설정", description: "타이머와 모든 작업이 재설정되었습니다." });
-  };
-  
-  const addAdditionalTime = () => {
-    setTimer({
-      phase: 'Additional',
-      timeRemaining: timerConfig.additional,
-      totalTime: timerConfig.additional,
-      isRunning: true,
-    });
-  }
 
   const phaseText: Record<TimerPhase, string> = {
     Experiment: "실험 시간",
@@ -141,6 +55,8 @@ export default function TimerCard() {
     Additional: "bg-accent",
     Paused: "bg-gray-500"
   }
+
+  const progressValue = timer.totalTime > 0 ? (timer.timeRemaining / timer.totalTime) * 100 : 0;
 
   return (
     <Card className="shadow-lg">
@@ -173,7 +89,7 @@ export default function TimerCard() {
                         </div>
                     </div>
                     <DialogFooter>
-                        <Button onClick={saveTimerConfig}>변경사항 저장</Button>
+                        <Button onClick={handleSaveConfig}>변경사항 저장</Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
@@ -186,16 +102,16 @@ export default function TimerCard() {
         <div className="text-7xl font-bold tracking-tighter tabular-nums">
           {formatTime(timer.timeRemaining)}
         </div>
-        <Progress value={(timer.timeRemaining / timer.totalTime) * 100} className="w-full h-4" />
+        <Progress value={progressValue} className="w-full h-4" />
       </CardContent>
       <CardFooter className="flex justify-center gap-2">
         {isAdmin && (
           <>
-            <Button onClick={handleStartPause} className="w-28" size="lg">
+            <Button onClick={startPauseTimer} className="w-28" size="lg">
               {timer.isRunning ? <Pause className="mr-2 h-5 w-5" /> : <Play className="mr-2 h-5 w-5" />}
               {timer.isRunning ? '일시정지' : '시작'}
             </Button>
-            <Button onClick={handleReset} variant="outline" size="lg">
+            <Button onClick={resetTimer} variant="outline" size="lg">
               <RefreshCw className="mr-2 h-5 w-5" />
               재설정
             </Button>

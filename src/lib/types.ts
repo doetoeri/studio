@@ -24,7 +24,7 @@ export interface TimerState {
 }
 
 export interface Message {
-  id: number;
+  id: string; // Changed from number to string for Firestore
   user: User;
   text: string;
   timestamp: Date;
