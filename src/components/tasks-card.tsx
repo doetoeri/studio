@@ -8,13 +8,6 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Wand2, Settings } from 'lucide-react';
 import type { Task, Role } from "@/lib/types";
 import { ROLES } from "@/lib/data";
@@ -22,7 +15,7 @@ import { useState } from "react";
 
 export default function TasksCard() {
   const { tasks, toggleTask, currentUser, updateTaskAllowedRoles } = useAppContext();
-  const isAdmin = currentUser.role === 'Admin';
+  const isAdmin = currentUser.role === '관리자';
   
   const canCompleteTask = (task: Task) => {
     return task.allowedRoles.includes(currentUser.role);
@@ -68,11 +61,11 @@ export default function TasksCard() {
                     </DialogTrigger>
                     <DialogContent>
                         <DialogHeader>
-                            <DialogTitle>Edit Permissions for "{task.name}"</DialogTitle>
-                            <DialogDescription>Select which roles can mark this task as complete.</DialogDescription>
+                            <DialogTitle>"{task.name}"에 대한 권한 수정</DialogTitle>
+                            <DialogDescription>이 작업을 완료로 표시할 수 있는 역할을 선택하세요.</DialogDescription>
                         </DialogHeader>
                         <div className="py-4 space-y-2">
-                            <Label>Allowed Roles</Label>
+                            <Label>허용된 역할</Label>
                              <div className="flex flex-wrap gap-2">
                                 {ROLES.map(role => (
                                     <Button 
@@ -86,8 +79,8 @@ export default function TasksCard() {
                             </div>
                         </div>
                          <DialogFooter>
-                            <Button variant="outline" onClick={() => setIsOpen(false)}>Cancel</Button>
-                            <Button onClick={saveRolePermissions}>Save</Button>
+                            <Button variant="outline" onClick={() => setIsOpen(false)}>취소</Button>
+                            <Button onClick={saveRolePermissions}>저장</Button>
                         </DialogFooter>
                     </DialogContent>
                 </Dialog>

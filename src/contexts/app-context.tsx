@@ -11,7 +11,6 @@ interface AppContextType {
   timer: TimerState;
   timerConfig: typeof TIMER_CONFIG;
   setCurrentUser: (user: User) => void;
-  updateUserRole: (userId: number, role: Role) => void;
   toggleTask: (taskId: string) => void;
   setTasks: (tasks: Task[]) => void;
   updateTaskAllowedRoles: (taskId: string, roles: Role[]) => void;
@@ -23,8 +22,6 @@ interface AppContextType {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppContextProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  // For simplicity, we'll set the first user as the current user.
-  // In a real app, this would come from an authentication flow.
   const [currentUser, setCurrentUser] = useState<User>(initialUsers[0]);
   const [users, setUsers] = useState<User[]>(initialUsers);
   const [tasks, setTasks] = useState<Task[]>(initialTasks);
@@ -36,17 +33,6 @@ export const AppContextProvider: React.FC<{ children: ReactNode }> = ({ children
     totalTime: timerConfig.experiment,
     isRunning: false,
   });
-
-  const updateUserRole = (userId: number, role: Role) => {
-    setUsers(prevUsers =>
-      prevUsers.map(user =>
-        user.id === userId ? { ...user, role } : user
-      )
-    );
-    if(currentUser.id === userId) {
-      setCurrentUser(prev => ({ ...prev, role }));
-    }
-  };
 
   const toggleTask = (taskId: string) => {
     setTasks(prevTasks =>
@@ -72,7 +58,6 @@ export const AppContextProvider: React.FC<{ children: ReactNode }> = ({ children
     currentUser,
     setCurrentUser,
     users,
-    updateUserRole,
     tasks,
     setTasks,
     toggleTask,

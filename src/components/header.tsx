@@ -1,7 +1,7 @@
 "use client";
 
 import { useAppContext } from "@/contexts/app-context";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   Select,
   SelectContent,
@@ -9,7 +9,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Users } from "lucide-react";
 import type { User } from "@/lib/types";
 
 export function Header() {
@@ -36,15 +35,15 @@ export function Header() {
       <div className="flex items-center gap-4">
         <Select value={String(currentUser.id)} onValueChange={handleUserChange}>
           <SelectTrigger className="w-[200px] h-12">
-            <div className="flex items-center gap-2">
-              <Avatar className="h-8 w-8">
-                <AvatarFallback>{currentUser.name.charAt(0)}</AvatarFallback>
-              </Avatar>
-              <div className="text-left">
-                <div className="font-semibold">{currentUser.name}</div>
-                <div className="text-xs text-muted-foreground">{currentUser.role}</div>
+             <div className="flex items-center gap-2">
+                <Avatar className="h-8 w-8">
+                  <AvatarFallback>{currentUser.name.charAt(0)}</AvatarFallback>
+                </Avatar>
+                <div className="text-left">
+                  <div className="font-semibold">{currentUser.name}</div>
+                  <div className="text-xs text-muted-foreground">{currentUser.role}</div>
+                </div>
               </div>
-            </div>
           </SelectTrigger>
           <SelectContent>
             {users.map((user: User) => (

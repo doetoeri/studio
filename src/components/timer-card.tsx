@@ -14,7 +14,7 @@ import type { TimerPhase } from '@/lib/types';
 
 export default function TimerCard() {
   const { currentUser, timer, setTimer, timerConfig, setTimerConfig, resetAllTasks } = useAppContext();
-  const isAdmin = currentUser.role === 'Admin';
+  const isAdmin = currentUser.role === '관리자';
   const { toast } = useToast();
 
   const [tempConfig, setTempConfig] = useState(timerConfig);
@@ -33,7 +33,6 @@ export default function TimerCard() {
 
   const saveTimerConfig = () => {
     setTimerConfig(tempConfig);
-    // When config changes, reset timer to a paused state with new values if it's not running
     if (!timer.isRunning) {
         setTimer({
             phase: 'Paused',
@@ -43,7 +42,7 @@ export default function TimerCard() {
         });
     }
     setIsSettingsOpen(false);
-    toast({ title: "Timer settings updated!" });
+    toast({ title: "타이머 설정이 업데이트되었습니다!" });
   };
 
 
@@ -61,7 +60,6 @@ export default function TimerCard() {
         nextPhase = 'Experiment';
         nextTime = timerConfig.experiment;
     } else if (currentPhase === 'Paused') {
-        // If resuming from pause, figure out which phase we were in or default to experiment
         const lastPhase = timer.phase;
         nextPhase = lastPhase === 'Paused' ? 'Experiment' : lastPhase;
         nextTime = timer.timeRemaining > 0 ? timer.timeRemaining : timerConfig.experiment;
@@ -108,7 +106,7 @@ export default function TimerCard() {
       isRunning: false,
     });
     resetAllTasks();
-    toast({ title: "System Reset", description: "Timer and all tasks have been reset." });
+    toast({ title: "시스템 재설정", description: "타이머와 모든 작업이 재설정되었습니다." });
   };
   
   const addAdditionalTime = () => {
@@ -148,24 +146,24 @@ export default function TimerCard() {
                 </DialogTrigger>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Timer Settings</DialogTitle>
+                        <DialogTitle>타이머 설정</DialogTitle>
                     </DialogHeader>
                     <div className="grid gap-4 py-4">
                         <div className="grid grid-cols-4 items-center gap-4">
-                            <Label htmlFor="experiment" className="text-right">Experiment (s)</Label>
+                            <Label htmlFor="experiment" className="text-right">실험 (초)</Label>
                             <Input id="experiment" name="experiment" type="number" value={tempConfig.experiment} onChange={handleTimerConfigChange} className="col-span-3" />
                         </div>
                         <div className="grid grid-cols-4 items-center gap-4">
-                            <Label htmlFor="preparation" className="text-right">Preparation (s)</Label>
+                            <Label htmlFor="preparation" className="text-right">준비 (초)</Label>
                             <Input id="preparation" name="preparation" type="number" value={tempConfig.preparation} onChange={handleTimerConfigChange} className="col-span-3" />
                         </div>
                         <div className="grid grid-cols-4 items-center gap-4">
-                            <Label htmlFor="additional" className="text-right">Additional (s)</Label>
+                            <Label htmlFor="additional" className="text-right">추가 (초)</Label>
                             <Input id="additional" name="additional" type="number" value={tempConfig.additional} onChange={handleTimerConfigChange} className="col-span-3" />
                         </div>
                     </div>
                     <DialogFooter>
-                        <Button onClick={saveTimerConfig}>Save Changes</Button>
+                        <Button onClick={saveTimerConfig}>변경사항 저장</Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
@@ -185,15 +183,15 @@ export default function TimerCard() {
           <>
             <Button onClick={handleStartPause} className="w-28" size="lg">
               {timer.isRunning ? <Pause className="mr-2 h-5 w-5" /> : <Play className="mr-2 h-5 w-5" />}
-              {timer.isRunning ? 'Pause' : 'Start'}
+              {timer.isRunning ? '일시정지' : '시작'}
             </Button>
             <Button onClick={handleReset} variant="outline" size="lg">
               <RefreshCw className="mr-2 h-5 w-5" />
-              Reset
+              재설정
             </Button>
             <Button onClick={addAdditionalTime} variant="outline" size="lg" className="text-accent border-accent hover:bg-accent/10 hover:text-accent">
                 <Plus className="mr-2 h-5 w-5"/>
-                Add Time
+                시간 추가
             </Button>
           </>
         )}

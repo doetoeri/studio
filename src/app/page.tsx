@@ -1,5 +1,5 @@
-import Dashboard from "@/components/dashboard";
+import RoleDashboard from "@/components/role-dashboard";
 
 export default function Home() {
-  return <Dashboard />;
+  return <RoleDashboard />;
 }

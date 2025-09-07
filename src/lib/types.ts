@@ -1,11 +1,9 @@
-export type Role = 'Admin' | 'Reservation' | 'Lead Facilitator' | 'Assistant Facilitator' | 'Water Runner' | 'Staff';
+export type Role = '관리자' | '예약' | '진행자' | '보조 진행자' | '물 담당';
 
 export interface User {
   id: number;
   name: string;
   role: Role;
-  skills: string[];
-  currentWorkload: string;
 }
 
 export interface Task {
